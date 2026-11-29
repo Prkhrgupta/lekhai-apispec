@@ -388,3 +388,98 @@ StockAvailabilityResponse:
       type: number
       format: double
       description: opening_qty + total_in - total_out
+
+SalesInvoiceSearchableField:
+  type: string
+  enum: [BILL_NO, PARTY_NAME, GSTIN]
+
+SalesInvoiceListItem:
+  type: object
+  description: >-
+    One Sale Register row. addcharges is always 0 in v1.
+    TODO(sale-register): Area, Broker, Transport, Bale No, G.R. No, G.R. Date, IRN — expose once
+    snapshot columns exist on sales_invoice.
+    TODO(sale-register): Party type tag ("Cash-Sale") — derive from Cash in Hand account group or add a snapshot.
+  properties:
+    id:
+      type: integer
+      format: int64
+    bill_no:
+      type: integer
+      format: int64
+    bill_display:
+      type: string
+    bill_date:
+      type: string
+      format: date
+    party_name:
+      type: string
+    party_gstin:
+      type: string
+      nullable: true
+    place_of_supply_code:
+      type: string
+      description: 2-digit GST state code.
+    place_of_supply_name:
+      type: string
+      nullable: true
+    goods_amount:
+      type: number
+      format: double
+    discount_amount:
+      type: number
+      format: double
+    add_charges_amount:
+      type: number
+      format: double
+      description: Always 0 until add-charges are built.
+    taxable_amount:
+      type: number
+      format: double
+    cgst_amount:
+      type: number
+      format: double
+    sgst_amount:
+      type: number
+      format: double
+    igst_amount:
+      type: number
+      format: double
+    round_off:
+      type: number
+      format: double
+    net_amount:
+      type: number
+      format: double
+
+SalesInvoiceListResponse:
+  type: object
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/SalesInvoiceListItem'
+    pagination:
+      $ref: '../common/components.yaml#/PaginationMeta'
+
+SalesInvoiceSummaryResponse:
+  type: object
+  description: >-
+    Footer totals over the whole filtered range.
+    TODO(sale-register): Cash Sale total — derive from Cash in Hand account group or add a snapshot.
+  properties:
+    taxable_amount:
+      type: number
+      format: double
+    cgst_amount:
+      type: number
+      format: double
+    sgst_amount:
+      type: number
+      format: double
+    igst_amount:
+      type: number
+      format: double
+    net_amount:
+      type: number
+      format: double

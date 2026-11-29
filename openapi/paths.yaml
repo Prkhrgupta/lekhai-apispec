@@ -146,6 +146,8 @@
   $ref: './salesinvoice/paths.yaml#/paths/~1sales-invoice'
 /sales-invoice/{id}:
   $ref: './salesinvoice/paths.yaml#/paths/~1sales-invoice~1{id}'
+/sales-invoice/summary:
+  $ref: './salesinvoice/paths.yaml#/paths/~1sales-invoice~1summary'
 /sales-invoice/preview:
   $ref: './salesinvoice/paths.yaml#/paths/~1sales-invoice~1preview'
 /stock-item/{id}/availability:
