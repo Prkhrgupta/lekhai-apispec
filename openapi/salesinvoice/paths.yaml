@@ -10,9 +10,9 @@ paths:
         falls in [from_date, to_date] (both inclusive). series_id absent means all
         series. Default sort is bill_date asc, bill_no asc; allowed sort properties
         are bill_date, bill_no, net_amount.
-        TODO(sale-register): Area, Broker, Transport, Bale No, G.R. No, G.R. Date, IRN — add as
-        snapshot columns on sales_invoice with the invoice-level transport/broker object; then expose
-        in SalesInvoiceListItem and add AREA to the search enum.
+        Rows carry area, broker, transport, bale no and G.R. no / date snapshots.
+        TODO(sale-register): IRN — expose once e-invoice generation exists.
+        TODO(sale-register): add AREA to the search enum if area search is needed.
         TODO(sale-register): include CANCELLED invoices and add a status filter when the cancel
         ticket lands.
       parameters:
