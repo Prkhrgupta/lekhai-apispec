@@ -92,8 +92,8 @@ SalesInvoiceRequest:
       nullable: true
       description: >-
         Null means ship-to is the same as the party's billing address.
-        TODO: refers to a ship-to address table that does not exist yet; a
-        non-null value currently returns 422.
+        Otherwise any ship-to (`/ship-to`) of the shop, linked to the party or
+        not; 404 when it does not exist or was deleted.
     remarks:
       type: string
       nullable: true
@@ -325,6 +325,12 @@ SalesInvoiceResponse:
       type: integer
       format: int64
       nullable: true
+    shipping_address:
+      type: string
+      nullable: true
+      description: >-
+        Ship-to address snapshot frozen at invoice time; equals the billing
+        address when no ship-to was chosen.
     remarks:
       type: string
       nullable: true
