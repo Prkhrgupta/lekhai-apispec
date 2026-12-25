@@ -51,8 +51,10 @@ SalesInvoiceRequest:
     Request body shared by create and preview. broker_id, transport_id, bale_no,
     gr_no and gr_date are optional dispatch details. Preview validates them but does not return them.
     The area is not sent: it is taken from the party ledger's default area.
-    TODO: vehicle / e-way bill details are intentionally absent and will be added
-    once the EWB table exists.
+    E-way bill details reuse gr_no / gr_date as Transport Doc No / Date, plus
+    vehicle_no and generate_ewb. When generate_ewb is true, transport_id is
+    required and either vehicle_no or (gr_no + gr_date) must be present (400 otherwise).
+    TODO: generate_ewb is stored only; the GSP generate-EWB call is not wired yet.
   required: [series_code, bill_date, party_ledger_id, items]
   properties:
     series_code:
@@ -122,6 +124,17 @@ SalesInvoiceRequest:
       format: date
       nullable: true
       description: Date on the goods / lorry receipt.
+    vehicle_no:
+      type: string
+      maxLength: 20
+      nullable: true
+      description: Vehicle registration number for the e-way bill, e.g. "MH12AB1234".
+    generate_ewb:
+      type: boolean
+      default: false
+      description: >-
+        Request e-way bill generation for this invoice. Stored only for now
+        (TODO: GSP generate-EWB integration).
     items:
       type: array
       minItems: 1
@@ -359,6 +372,10 @@ SalesInvoiceResponse:
       type: string
       nullable: true
       description: Snapshot frozen at invoice time.
+    transport_gstin:
+      type: string
+      nullable: true
+      description: Transport GSTIN snapshot (transport master gst_no) frozen at invoice time.
     bale_no:
       type: string
       nullable: true
@@ -369,6 +386,11 @@ SalesInvoiceResponse:
       type: string
       format: date
       nullable: true
+    vehicle_no:
+      type: string
+      nullable: true
+    generate_ewb:
+      type: boolean
     party:
       $ref: '#/SalesInvoiceParty'
     items:
