@@ -1,0 +1,602 @@
+PurchaseInvoiceStatus:
+  type: string
+  enum: [ACTIVE, CANCELLED]
+
+PurchasePlaceOfSupplySource:
+  type: string
+  description: >-
+    Where the resolved place_of_supply (supplier state) came from: the first 2
+    digits of the party GSTIN, else the party ledger's stored state.
+  enum: [GSTIN, LEDGER]
+
+PurchaseInvoiceTaxType:
+  type: string
+  enum: [CGST, SGST, IGST, CESS]
+
+RateBasis:
+  type: string
+  description: >-
+    Which quantity the line rate is quoted against. PRIMARY = per primary UOM
+    (quantity, e.g. Pcs); ALTERNATE = per alternate UOM (alternate_quantity,
+    e.g. Meter). Defaults to PRIMARY when absent.
+  enum: [PRIMARY, ALTERNATE]
+  default: PRIMARY
+
+PurchaseInvoiceWarningCode:
+  type: string
+  enum: [SERIES_GAP]
+
+PurchaseInvoiceSearchableField:
+  type: string
+  enum: [SUPPLIER_INVOICE_NO, VOUCHER_NO, PARTY_NAME, GSTIN]
+
+PurchaseInvoiceItemRequest:
+  type: object
+  required: [stock_item_id, quantity, rate]
+  properties:
+    stock_item_id:
+      type: integer
+      format: int64
+    quantity:
+      type: number
+      format: double
+      description: Quantity in the stock item's primary UOM (e.g. Pcs). Must be > 0.
+      example: 10.0
+    alternate_quantity:
+      type: number
+      format: double
+      nullable: true
+      description: >-
+        Quantity in the stock item's alternate UOM (e.g. Meter). Must be >= 0.
+        Required (> 0) when rate_basis is ALTERNATE; 422 when absent or when the
+        item has no alternate UOM.
+      example: 55.5
+    rate:
+      type: number
+      format: double
+      description: Unit rate as billed by the supplier, per rate_basis. Must be >= 0.
+      example: 320.0
+    rate_basis:
+      $ref: '#/RateBasis'
+    discount_pct:
+      type: number
+      format: double
+      minimum: 0
+      maximum: 100
+      default: 0
+      example: 2.0
+    bale_no:
+      type: string
+      maxLength: 50
+      nullable: true
+      description: Bale the item arrived in. Null falls back to the header bale_no.
+
+PurchaseInvoiceRequest:
+  type: object
+  description: >-
+    Request body shared by create and preview. supplier_invoice_no and
+    supplier_invoice_date are required by create (422 when missing) but
+    tolerated as absent by preview. The party must be a Sundry
+    Creditors or Cash in Hand ledger (422 otherwise). supplier_invoice_date must
+    not be after voucher_date (422), and the same supplier_invoice_no for the same
+    party in the same financial year is rejected (422). transport_id, lr_no,
+    lr_date, bale_no, broker_id and remarks are optional dispatch details; preview
+    validates them but does not return them. Purchase and tax ledgers are resolved
+    per line from the purchase ledger settings (purchase type x GST rate); 422 when
+    a setting is missing.
+  required: [series_code, voucher_date, party_ledger_id, items]
+  properties:
+    series_code:
+      type: string
+      description: PURCHASE custom voucher series code (mandatory).
+      example: PUR
+    voucher_no:
+      type: integer
+      format: int64
+      nullable: true
+      description: Optional manual voucher number. When absent the series allocates the next one.
+    voucher_date:
+      type: string
+      format: date
+      description: Date the bill is posted in our books; must fall in the current financial year.
+      example: '2026-11-04'
+    supplier_invoice_no:
+      type: string
+      maxLength: 50
+      description: >-
+        Supplier's invoice number exactly as printed on the bill. Optional in the
+        schema so preview can run while it is still blank; create rejects with 422
+        when it is missing or blank.
+      example: SRT/1182
+    supplier_invoice_date:
+      type: string
+      format: date
+      description: >-
+        Supplier's invoice date. Must not be after voucher_date. Optional in the
+        schema so preview can run while it is still blank; create rejects with 422
+        when it is missing.
+      example: '2026-11-01'
+    party_ledger_id:
+      type: integer
+      format: int64
+      description: Supplier (Sundry Creditors) or Cash in Hand ledger.
+    purchase_ledger_id:
+      type: integer
+      format: int64
+      nullable: true
+      description: >-
+        Optional override of the purchase ledger for the whole bill. Replaces the
+        purchase ledger only; tax ledgers still come from the purchase ledger settings.
+    due_days:
+      type: integer
+      format: int32
+      minimum: 0
+      nullable: true
+      description: Credit days; due_date = voucher_date + due_days. Null means no due date.
+    broker_id:
+      type: integer
+      format: int64
+      nullable: true
+      description: Optional broker master id. 404 when it does not exist. The name is snapshotted by the server.
+    transport_id:
+      type: integer
+      format: int64
+      nullable: true
+      description: Optional transport master id. 404 when it does not exist. The name is snapshotted by the server.
+    lr_no:
+      type: string
+      maxLength: 100
+      nullable: true
+      description: Lorry receipt number issued by the transporter.
+    lr_date:
+      type: string
+      format: date
+      nullable: true
+      description: Date on the lorry receipt.
+    bale_no:
+      type: string
+      maxLength: 50
+      nullable: true
+      description: Free text, e.g. "B-1204" or "12 to 15". Default for item lines without a bale_no.
+    remarks:
+      type: string
+      nullable: true
+    tds_pct:
+      type: number
+      format: double
+      minimum: 0
+      maximum: 100
+      nullable: true
+      description: >-
+        TDS (194Q) percentage. Null or 0 means no TDS. When > 0,
+        tds_amount = round(taxable_amount x tds_pct / 100, 2) and the general
+        setting tds_ledger_id is required (422 otherwise).
+      example: 0.1
+    items:
+      type: array
+      minItems: 1
+      items:
+        $ref: '#/PurchaseInvoiceItemRequest'
+
+PurchaseInvoiceParty:
+  type: object
+  description: Frozen supplier snapshot taken at invoice time.
+  properties:
+    ledger_id:
+      type: integer
+      format: int64
+    name:
+      type: string
+    gstin:
+      type: string
+      nullable: true
+    address:
+      type: string
+      nullable: true
+    state_code:
+      type: string
+      nullable: true
+
+PurchaseInvoiceItemResult:
+  type: object
+  properties:
+    line_no:
+      type: integer
+      format: int32
+    stock_item_id:
+      type: integer
+      format: int64
+    item_name:
+      type: string
+    hsn_code:
+      type: string
+      nullable: true
+    factory_name:
+      type: string
+      nullable: true
+    bale_no:
+      type: string
+      nullable: true
+      description: Effective bale no (line value, else header bale_no).
+    uom_code:
+      type: string
+    quantity:
+      type: number
+      format: double
+    alternate_uom_code:
+      type: string
+      nullable: true
+    alternate_quantity:
+      type: number
+      format: double
+      nullable: true
+    rate:
+      type: number
+      format: double
+    rate_basis:
+      $ref: '#/RateBasis'
+    gross_amount:
+      type: number
+      format: double
+      description: Base quantity (per rate_basis) x rate.
+    discount_pct:
+      type: number
+      format: double
+    discount_amount:
+      type: number
+      format: double
+    taxable_amount:
+      type: number
+      format: double
+    gst_rate:
+      type: number
+      format: double
+    cess_rate:
+      type: number
+      format: double
+    cgst_amount:
+      type: number
+      format: double
+    sgst_amount:
+      type: number
+      format: double
+    igst_amount:
+      type: number
+      format: double
+    cess_amount:
+      type: number
+      format: double
+    line_total:
+      type: number
+      format: double
+    purchase_ledger_id:
+      type: integer
+      format: int64
+      description: Resolved (or overridden) purchase ledger snapshot (ledger.id).
+
+PurchaseInvoiceTaxLine:
+  type: object
+  description: Input tax rollup row, one per (tax_type, rate).
+  properties:
+    tax_type:
+      $ref: '#/PurchaseInvoiceTaxType'
+    rate:
+      type: number
+      format: double
+    taxable_amount:
+      type: number
+      format: double
+    amount:
+      type: number
+      format: double
+    tax_ledger_id:
+      type: integer
+      format: int64
+
+PurchaseInvoiceTotals:
+  type: object
+  properties:
+    total_pcs:
+      type: number
+      format: double
+      description: Sum of quantity (primary UOM) over all lines.
+    total_alternate_qty:
+      type: number
+      format: double
+      description: Sum of alternate_quantity over all lines (null treated as 0).
+    goods_amount:
+      type: number
+      format: double
+    discount_amount:
+      type: number
+      format: double
+    taxable_amount:
+      type: number
+      format: double
+    cgst_amount:
+      type: number
+      format: double
+    sgst_amount:
+      type: number
+      format: double
+    igst_amount:
+      type: number
+      format: double
+    cess_amount:
+      type: number
+      format: double
+    round_off:
+      type: number
+      format: double
+      description: Signed; positive means net was rounded up.
+    net_amount:
+      type: number
+      format: double
+    tds_pct:
+      type: number
+      format: double
+      nullable: true
+    tds_amount:
+      type: number
+      format: double
+      description: 0 when no TDS.
+    payable_amount:
+      type: number
+      format: double
+      description: Amount owed to the supplier = net_amount - tds_amount.
+
+PurchaseInvoiceWarning:
+  type: object
+  properties:
+    code:
+      $ref: '#/PurchaseInvoiceWarningCode'
+    message:
+      type: string
+
+PurchaseInvoiceResponse:
+  type: object
+  description: Full frozen snapshot of the created purchase invoice. Reused by the detail endpoint.
+  properties:
+    id:
+      type: integer
+      format: int64
+    voucher_id:
+      type: integer
+      format: int64
+    status:
+      $ref: '#/PurchaseInvoiceStatus'
+    series_id:
+      type: integer
+      format: int64
+    series_code:
+      type: string
+    voucher_no:
+      type: integer
+      format: int64
+    voucher_display:
+      type: string
+      example: PUR/43/25-26
+    financial_year:
+      type: string
+      example: 2025-26
+    voucher_date:
+      type: string
+      format: date
+    supplier_invoice_no:
+      type: string
+    supplier_invoice_date:
+      type: string
+      format: date
+    due_days:
+      type: integer
+      format: int32
+      nullable: true
+    due_date:
+      type: string
+      format: date
+      nullable: true
+      description: voucher_date + due_days; null when due_days is null.
+    party:
+      $ref: '#/PurchaseInvoiceParty'
+    place_of_supply:
+      type: string
+      description: 2-digit GST state code of the supplier.
+    place_of_supply_source:
+      $ref: '#/PurchasePlaceOfSupplySource'
+    is_inter_state:
+      type: boolean
+    broker_id:
+      type: integer
+      format: int64
+      nullable: true
+    broker_name:
+      type: string
+      nullable: true
+      description: Snapshot frozen at invoice time.
+    transport_id:
+      type: integer
+      format: int64
+      nullable: true
+    transport_name:
+      type: string
+      nullable: true
+      description: Snapshot frozen at invoice time.
+    lr_no:
+      type: string
+      nullable: true
+    lr_date:
+      type: string
+      format: date
+      nullable: true
+    bale_no:
+      type: string
+      nullable: true
+    remarks:
+      type: string
+      nullable: true
+    items:
+      type: array
+      items:
+        $ref: '#/PurchaseInvoiceItemResult'
+    taxes:
+      type: array
+      items:
+        $ref: '#/PurchaseInvoiceTaxLine'
+    totals:
+      $ref: '#/PurchaseInvoiceTotals'
+    warnings:
+      type: array
+      items:
+        $ref: '#/PurchaseInvoiceWarning'
+    created_at:
+      type: string
+      format: date-time
+      description: UTC
+
+PurchaseInvoicePreviewResponse:
+  type: object
+  description: >-
+    Computed, non-persisted view. voucher_no / voucher_display are the next number
+    (peek only, not reserved).
+  properties:
+    series_code:
+      type: string
+    voucher_no:
+      type: integer
+      format: int64
+    voucher_display:
+      type: string
+    financial_year:
+      type: string
+    place_of_supply:
+      type: string
+    place_of_supply_source:
+      $ref: '#/PurchasePlaceOfSupplySource'
+    is_inter_state:
+      type: boolean
+    party:
+      $ref: '#/PurchaseInvoiceParty'
+    items:
+      type: array
+      items:
+        $ref: '#/PurchaseInvoiceItemResult'
+    taxes:
+      type: array
+      items:
+        $ref: '#/PurchaseInvoiceTaxLine'
+    totals:
+      $ref: '#/PurchaseInvoiceTotals'
+    warnings:
+      type: array
+      items:
+        $ref: '#/PurchaseInvoiceWarning'
+
+PurchaseInvoiceListItem:
+  type: object
+  description: >-
+    One Purchase Register row. Broker / transport names are snapshots frozen on
+    the invoice, not live master values.
+  properties:
+    id:
+      type: integer
+      format: int64
+    voucher_no:
+      type: integer
+      format: int64
+    voucher_display:
+      type: string
+    voucher_date:
+      type: string
+      format: date
+    supplier_invoice_no:
+      type: string
+    supplier_invoice_date:
+      type: string
+      format: date
+    party_name:
+      type: string
+    party_gstin:
+      type: string
+      nullable: true
+    broker_name:
+      type: string
+      nullable: true
+    transport_name:
+      type: string
+      nullable: true
+    lr_no:
+      type: string
+      nullable: true
+    bale_no:
+      type: string
+      nullable: true
+    due_date:
+      type: string
+      format: date
+      nullable: true
+    goods_amount:
+      type: number
+      format: double
+    discount_amount:
+      type: number
+      format: double
+    taxable_amount:
+      type: number
+      format: double
+    cgst_amount:
+      type: number
+      format: double
+    sgst_amount:
+      type: number
+      format: double
+    igst_amount:
+      type: number
+      format: double
+    cess_amount:
+      type: number
+      format: double
+    round_off:
+      type: number
+      format: double
+    net_amount:
+      type: number
+      format: double
+    tds_amount:
+      type: number
+      format: double
+
+PurchaseInvoiceListResponse:
+  type: object
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/PurchaseInvoiceListItem'
+    pagination:
+      $ref: '../common/components.yaml#/PaginationMeta'
+
+PurchaseInvoiceSummaryResponse:
+  type: object
+  description: Footer totals over the whole filtered range.
+  properties:
+    taxable_amount:
+      type: number
+      format: double
+    cgst_amount:
+      type: number
+      format: double
+    sgst_amount:
+      type: number
+      format: double
+    igst_amount:
+      type: number
+      format: double
+    cess_amount:
+      type: number
+      format: double
+    net_amount:
+      type: number
+      format: double
+    tds_amount:
+      type: number
+      format: double
