@@ -46,6 +46,12 @@
   $ref: './accountmaster/transport/paths.yaml#/paths/~1transport~1{id}'
 /transport/summary:
   $ref: './accountmaster/transport/paths.yaml#/paths/~1transport~1summary'
+/ship-to:
+  $ref: './accountmaster/shipto/paths.yaml#/paths/~1ship-to'
+/ship-to/{id}:
+  $ref: './accountmaster/shipto/paths.yaml#/paths/~1ship-to~1{id}'
+/ship-to/summary:
+  $ref: './accountmaster/shipto/paths.yaml#/paths/~1ship-to~1summary'
 /commodity:
   $ref: './inventorymaster/commodity/paths.yaml#/paths/~1commodity'
 /commodity/{id}:
@@ -146,6 +152,8 @@
   $ref: './salesinvoice/paths.yaml#/paths/~1sales-invoice'
 /sales-invoice/{id}:
   $ref: './salesinvoice/paths.yaml#/paths/~1sales-invoice~1{id}'
+/sales-invoice/summary:
+  $ref: './salesinvoice/paths.yaml#/paths/~1sales-invoice~1summary'
 /sales-invoice/preview:
   $ref: './salesinvoice/paths.yaml#/paths/~1sales-invoice~1preview'
 /stock-item/{id}/availability:

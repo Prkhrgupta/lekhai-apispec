@@ -1,5 +1,96 @@
 paths:
   /sales-invoice:
+    get:
+      tags: [SalesInvoice]
+      summary: List sales invoices (Sale Register)
+      operationId: listSalesInvoices
+      x-spring-paginated: true
+      description: >-
+        Paginated, searchable register of ACTIVE sales invoices whose bill_date
+        falls in [from_date, to_date] (both inclusive). series_id absent means all
+        series. Default sort is bill_date asc, bill_no asc; allowed sort properties
+        are bill_date, bill_no, net_amount.
+        Rows carry area, broker, transport, bale no and G.R. no / date snapshots.
+        TODO(sale-register): IRN — expose once e-invoice generation exists.
+        TODO(sale-register): add AREA to the search enum if area search is needed.
+        TODO(sale-register): include CANCELLED invoices and add a status filter when the cancel
+        ticket lands.
+      parameters:
+        - name: from_date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to_date
+          in: query
+          required: true
+          description: Inclusive; must not be before from_date.
+          schema:
+            type: string
+            format: date
+        - name: series_id
+          in: query
+          required: false
+          description: Voucher series id. Absent means all series.
+          schema:
+            type: integer
+            format: int64
+        - name: searchableField
+          in: query
+          required: false
+          schema:
+            $ref: './components.yaml#/SalesInvoiceSearchableField'
+        - name: searchText
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: page
+          in: query
+          description: Zero-based page index
+          required: false
+          schema:
+            type: integer
+            format: int32
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          description: Number of records per page
+          required: false
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 100
+            default: 50
+        - name: sort
+          in: query
+          description: >-
+            Sorting criteria in the format property(,asc|desc). Allowed properties:
+            bill_date, bill_no, net_amount.
+          required: false
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        '200':
+          description: Page of sales invoices
+          content:
+            application/json:
+              schema:
+                $ref: './components.yaml#/SalesInvoiceListResponse'
+        '400':
+          $ref: '../common/components.yaml#/responses/BadRequestError'
+        '401':
+          $ref: '../common/components.yaml#/responses/UnauthorizedError'
+        '403':
+          $ref: '../common/components.yaml#/responses/ForbiddenError'
+        '500':
+          $ref: '../common/components.yaml#/responses/InternalServerError'
     post:
       tags: [SalesInvoice]
       summary: Create sales invoice
@@ -67,6 +158,58 @@ paths:
           $ref: '../common/components.yaml#/responses/ForbiddenError'
         '404':
           $ref: '../common/components.yaml#/responses/NotFoundError'
+        '500':
+          $ref: '../common/components.yaml#/responses/InternalServerError'
+  /sales-invoice/summary:
+    get:
+      tags: [SalesInvoice]
+      summary: Totals for the Sale Register footer
+      operationId: getSalesInvoiceSummary
+      description: >-
+        Sums over the whole filtered range (not just one page) using exactly the
+        same filters as listSalesInvoices. Returns 0.00 when no invoice matches.
+      parameters:
+        - name: from_date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to_date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: series_id
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: searchableField
+          in: query
+          required: false
+          schema:
+            $ref: './components.yaml#/SalesInvoiceSearchableField'
+        - name: searchText
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Register totals
+          content:
+            application/json:
+              schema:
+                $ref: './components.yaml#/SalesInvoiceSummaryResponse'
+        '400':
+          $ref: '../common/components.yaml#/responses/BadRequestError'
+        '401':
+          $ref: '../common/components.yaml#/responses/UnauthorizedError'
+        '403':
+          $ref: '../common/components.yaml#/responses/ForbiddenError'
         '500':
           $ref: '../common/components.yaml#/responses/InternalServerError'
   /sales-invoice/preview:

@@ -48,9 +48,13 @@ SalesInvoiceItemRequest:
 SalesInvoiceRequest:
   type: object
   description: >-
-    Request body shared by create and preview. TODO: broker / transport /
-    vehicle / e-way bill details are intentionally absent and will be added as
-    an optional object once the EWB table exists.
+    Request body shared by create and preview. broker_id, transport_id, bale_no,
+    gr_no and gr_date are optional dispatch details. Preview validates them but does not return them.
+    The area is not sent: it is taken from the party ledger's default area.
+    E-way bill details reuse gr_no / gr_date as Transport Doc No / Date, plus
+    vehicle_no and generate_ewb. When generate_ewb is true, transport_id is
+    required and either vehicle_no or (gr_no + gr_date) must be present (400 otherwise).
+    TODO: generate_ewb is stored only; the GSP generate-EWB call is not wired yet.
   required: [series_code, bill_date, party_ledger_id, items]
   properties:
     series_code:
@@ -90,11 +94,47 @@ SalesInvoiceRequest:
       nullable: true
       description: >-
         Null means ship-to is the same as the party's billing address.
-        TODO: refers to a ship-to address table that does not exist yet; a
-        non-null value currently returns 422.
+        Otherwise any ship-to (`/ship-to`) of the shop, linked to the party or
+        not; 404 when it does not exist or was deleted.
     remarks:
       type: string
       nullable: true
+    broker_id:
+      type: integer
+      format: int64
+      nullable: true
+      description: Optional broker master id. 404 when it does not exist. The name is snapshotted by the server.
+    transport_id:
+      type: integer
+      format: int64
+      nullable: true
+      description: Optional transport master id. 404 when it does not exist. The name is snapshotted by the server.
+    bale_no:
+      type: string
+      maxLength: 50
+      nullable: true
+      description: Free text, e.g. "B-1204" or "12 to 15".
+    gr_no:
+      type: string
+      maxLength: 100
+      nullable: true
+      description: Goods / lorry receipt number issued by the transporter.
+    gr_date:
+      type: string
+      format: date
+      nullable: true
+      description: Date on the goods / lorry receipt.
+    vehicle_no:
+      type: string
+      maxLength: 20
+      nullable: true
+      description: Vehicle registration number for the e-way bill, e.g. "MH12AB1234".
+    generate_ewb:
+      type: boolean
+      default: false
+      description: >-
+        Request e-way bill generation for this invoice. Stored only for now
+        (TODO: GSP generate-EWB integration).
     items:
       type: array
       minItems: 1
@@ -298,9 +338,59 @@ SalesInvoiceResponse:
       type: integer
       format: int64
       nullable: true
+    shipping_address:
+      type: string
+      nullable: true
+      description: >-
+        Ship-to address snapshot frozen at invoice time; equals the billing
+        address when no ship-to was chosen.
     remarks:
       type: string
       nullable: true
+    area_id:
+      type: integer
+      format: int64
+      nullable: true
+      description: Taken from the party ledger's default area at invoice time.
+    area_name:
+      type: string
+      nullable: true
+      description: Snapshot frozen at invoice time.
+    broker_id:
+      type: integer
+      format: int64
+      nullable: true
+    broker_name:
+      type: string
+      nullable: true
+      description: Snapshot frozen at invoice time.
+    transport_id:
+      type: integer
+      format: int64
+      nullable: true
+    transport_name:
+      type: string
+      nullable: true
+      description: Snapshot frozen at invoice time.
+    transport_gstin:
+      type: string
+      nullable: true
+      description: Transport GSTIN snapshot (transport master gst_no) frozen at invoice time.
+    bale_no:
+      type: string
+      nullable: true
+    gr_no:
+      type: string
+      nullable: true
+    gr_date:
+      type: string
+      format: date
+      nullable: true
+    vehicle_no:
+      type: string
+      nullable: true
+    generate_ewb:
+      type: boolean
     party:
       $ref: '#/SalesInvoiceParty'
     items:
@@ -388,3 +478,119 @@ StockAvailabilityResponse:
       type: number
       format: double
       description: opening_qty + total_in - total_out
+
+SalesInvoiceSearchableField:
+  type: string
+  enum: [BILL_NO, PARTY_NAME, GSTIN]
+
+SalesInvoiceListItem:
+  type: object
+  description: >-
+    One Sale Register row. addcharges is always 0 in v1.
+    Area / broker / transport names are snapshots frozen on the invoice, not live master values.
+    They are null on invoices created before the transport columns existed or without these details.
+    TODO(sale-register): IRN — expose once e-invoice generation exists.
+    TODO(sale-register): Party type tag ("Cash-Sale") — derive from Cash in Hand account group or add a snapshot.
+  properties:
+    id:
+      type: integer
+      format: int64
+    bill_no:
+      type: integer
+      format: int64
+    bill_display:
+      type: string
+    bill_date:
+      type: string
+      format: date
+    party_name:
+      type: string
+    party_gstin:
+      type: string
+      nullable: true
+    place_of_supply_code:
+      type: string
+      description: 2-digit GST state code.
+    place_of_supply_name:
+      type: string
+      nullable: true
+    area_name:
+      type: string
+      nullable: true
+    broker_name:
+      type: string
+      nullable: true
+    transport_name:
+      type: string
+      nullable: true
+    bale_no:
+      type: string
+      nullable: true
+    gr_no:
+      type: string
+      nullable: true
+      description: Goods / lorry receipt number issued by the transporter.
+    gr_date:
+      type: string
+      format: date
+      nullable: true
+    goods_amount:
+      type: number
+      format: double
+    discount_amount:
+      type: number
+      format: double
+    add_charges_amount:
+      type: number
+      format: double
+      description: Always 0 until add-charges are built.
+    taxable_amount:
+      type: number
+      format: double
+    cgst_amount:
+      type: number
+      format: double
+    sgst_amount:
+      type: number
+      format: double
+    igst_amount:
+      type: number
+      format: double
+    round_off:
+      type: number
+      format: double
+    net_amount:
+      type: number
+      format: double
+
+SalesInvoiceListResponse:
+  type: object
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/SalesInvoiceListItem'
+    pagination:
+      $ref: '../common/components.yaml#/PaginationMeta'
+
+SalesInvoiceSummaryResponse:
+  type: object
+  description: >-
+    Footer totals over the whole filtered range.
+    TODO(sale-register): Cash Sale total — derive from Cash in Hand account group or add a snapshot.
+  properties:
+    taxable_amount:
+      type: number
+      format: double
+    cgst_amount:
+      type: number
+      format: double
+    sgst_amount:
+      type: number
+      format: double
+    igst_amount:
+      type: number
+      format: double
+    net_amount:
+      type: number
+      format: double

@@ -1,0 +1,217 @@
+paths:
+  /ship-to:
+    post:
+      tags: [ShipTo]
+      summary: Create ship-to address
+      operationId: createShipTo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../shipto/components.yaml#/ShipToRequest'
+      responses:
+        '201':
+          description: Ship-to created
+          content:
+            application/json:
+              schema:
+                $ref: '../shipto/components.yaml#/ShipToResponse'
+        '400':
+          $ref: '../../common/components.yaml#/responses/BadRequestError'
+        '401':
+          $ref: '../../common/components.yaml#/responses/UnauthorizedError'
+        '403':
+          $ref: '../../common/components.yaml#/responses/ForbiddenError'
+        '409':
+          $ref: '../../common/components.yaml#/responses/ConflictError'
+        '422':
+          $ref: '../../common/components.yaml#/responses/UnprocessableEntityError'
+        '500':
+          $ref: '../../common/components.yaml#/responses/InternalServerError'
+    get:
+      tags: [ShipTo]
+      summary: Get ship-to options for dropdown
+      description: >-
+        Pass `ledgerId` to list only the ship-to addresses linked to that party ledger
+        (used by the sales voucher).
+      operationId: getShipToDropdownOptions
+      parameters:
+        - name: ledgerId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Dropdown options for ship-to
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '../../common/components.yaml#/DropdownItem'
+        '401':
+          $ref: '../../common/components.yaml#/responses/UnauthorizedError'
+        '403':
+          $ref: '../../common/components.yaml#/responses/ForbiddenError'
+        '500':
+          $ref: '../../common/components.yaml#/responses/InternalServerError'
+  /ship-to/{id}:
+    get:
+      tags: [ShipTo]
+      summary: Get ship-to by ID
+      operationId: getShipTo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Ship-to details
+          content:
+            application/json:
+              schema:
+                $ref: '../shipto/components.yaml#/ShipToResponse'
+        '401':
+          $ref: '../../common/components.yaml#/responses/UnauthorizedError'
+        '403':
+          $ref: '../../common/components.yaml#/responses/ForbiddenError'
+        '404':
+          $ref: '../../common/components.yaml#/responses/NotFoundError'
+        '500':
+          $ref: '../../common/components.yaml#/responses/InternalServerError'
+    put:
+      tags: [ShipTo]
+      summary: Update ship-to address
+      operationId: updateShipTo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../shipto/components.yaml#/ShipToRequest'
+      responses:
+        '200':
+          description: Ship-to updated
+          content:
+            application/json:
+              schema:
+                $ref: '../shipto/components.yaml#/ShipToResponse'
+        '400':
+          $ref: '../../common/components.yaml#/responses/BadRequestError'
+        '401':
+          $ref: '../../common/components.yaml#/responses/UnauthorizedError'
+        '403':
+          $ref: '../../common/components.yaml#/responses/ForbiddenError'
+        '404':
+          $ref: '../../common/components.yaml#/responses/NotFoundError'
+        '409':
+          $ref: '../../common/components.yaml#/responses/ConflictError'
+        '422':
+          $ref: '../../common/components.yaml#/responses/UnprocessableEntityError'
+        '500':
+          $ref: '../../common/components.yaml#/responses/InternalServerError'
+    delete:
+      tags: [ShipTo]
+      summary: Delete ship-to address
+      description: 409 when any sales invoice uses this ship-to.
+      operationId: deleteShipTo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Ship-to deleted
+        '401':
+          $ref: '../../common/components.yaml#/responses/UnauthorizedError'
+        '403':
+          $ref: '../../common/components.yaml#/responses/ForbiddenError'
+        '404':
+          $ref: '../../common/components.yaml#/responses/NotFoundError'
+        '409':
+          $ref: '../../common/components.yaml#/responses/ConflictError'
+        '500':
+          $ref: '../../common/components.yaml#/responses/InternalServerError'
+  /ship-to/summary:
+    get:
+      tags: [ShipTo]
+      summary: Get ship-to summary
+      operationId: getShipToSummaries
+      x-spring-paginated: true
+      parameters:
+        - name: page
+          in: query
+          description: Zero-based page index
+          schema:
+            type: integer
+            format: int32
+            minimum: 0
+            default: 0
+          required: false
+        - name: size
+          in: query
+          description: Number of records per page
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 100
+            default: 20
+          required: false
+        - name: sort
+          in: query
+          description: Sorting criteria in the format property(,asc|desc)
+          schema:
+            type: array
+            items:
+              type: string
+          required: false
+          explode: true
+        - name: searchableField
+          in: query
+          description: Field to search by
+          schema:
+            $ref: '../shipto/components.yaml#/ShipToSearchableField'
+          required: false
+        - name: searchText
+          in: query
+          description: Search query text
+          schema:
+            type: string
+          required: false
+        - name: ledgerId
+          in: query
+          description: Only ship-to addresses linked to this ledger
+          schema:
+            type: integer
+            format: int64
+          required: false
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '../shipto/components.yaml#/ShipToSummaryPageResponse'
+        '401':
+          $ref: '../../common/components.yaml#/responses/UnauthorizedError'
+        '403':
+          $ref: '../../common/components.yaml#/responses/ForbiddenError'
+        '500':
+          $ref: '../../common/components.yaml#/responses/InternalServerError'
