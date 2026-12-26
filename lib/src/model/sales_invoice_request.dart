@@ -11,7 +11,7 @@ import 'package:built_value/serializer.dart';
 
 part 'sales_invoice_request.g.dart';
 
-/// Request body shared by create and preview. TODO: broker / transport / vehicle / e-way bill details are intentionally absent and will be added as an optional object once the EWB table exists.
+/// Request body shared by create and preview. broker_id, transport_id, bale_no, gr_no and gr_date are optional dispatch details. Preview validates them but does not return them. The area is not sent: it is taken from the party ledger's default area. E-way bill details reuse gr_no / gr_date as Transport Doc No / Date, plus vehicle_no and generate_ewb. When generate_ewb is true, transport_id is required and either vehicle_no or (gr_no + gr_date) must be present (400 otherwise). TODO: generate_ewb is stored only; the GSP generate-EWB call is not wired yet.
 ///
 /// Properties:
 /// * [seriesCode] - SALES custom voucher series code (mandatory).
@@ -20,8 +20,15 @@ part 'sales_invoice_request.g.dart';
 /// * [partyLedgerId] - Debtor or cash ledger.
 /// * [placeOfSupply] - 2-digit GST state code. Optional; falls back to the party ledger's state. 422 when neither is available.
 /// * [saleLedgerId] - Optional. If sent, must be a configured sale ledger; otherwise ignored in v1 (sale ledger is still resolved per line by sale type + GST rate).
-/// * [shipToId] - Null means ship-to is the same as the party's billing address. TODO: refers to a ship-to address table that does not exist yet; a non-null value currently returns 422.
+/// * [shipToId] - Null means ship-to is the same as the party's billing address. Otherwise any ship-to (`/ship-to`) of the shop, linked to the party or not; 404 when it does not exist or was deleted.
 /// * [remarks] 
+/// * [brokerId] - Optional broker master id. 404 when it does not exist. The name is snapshotted by the server.
+/// * [transportId] - Optional transport master id. 404 when it does not exist. The name is snapshotted by the server.
+/// * [baleNo] - Free text, e.g. \"B-1204\" or \"12 to 15\".
+/// * [grNo] - Goods / lorry receipt number issued by the transporter.
+/// * [grDate] - Date on the goods / lorry receipt.
+/// * [vehicleNo] - Vehicle registration number for the e-way bill, e.g. \"MH12AB1234\".
+/// * [generateEwb] - Request e-way bill generation for this invoice. Stored only for now (TODO: GSP generate-EWB integration).
 /// * [items] 
 @BuiltValue()
 abstract class SalesInvoiceRequest implements Built<SalesInvoiceRequest, SalesInvoiceRequestBuilder> {
@@ -48,12 +55,40 @@ abstract class SalesInvoiceRequest implements Built<SalesInvoiceRequest, SalesIn
   @BuiltValueField(wireName: r'sale_ledger_id')
   int? get saleLedgerId;
 
-  /// Null means ship-to is the same as the party's billing address. TODO: refers to a ship-to address table that does not exist yet; a non-null value currently returns 422.
+  /// Null means ship-to is the same as the party's billing address. Otherwise any ship-to (`/ship-to`) of the shop, linked to the party or not; 404 when it does not exist or was deleted.
   @BuiltValueField(wireName: r'ship_to_id')
   int? get shipToId;
 
   @BuiltValueField(wireName: r'remarks')
   String? get remarks;
+
+  /// Optional broker master id. 404 when it does not exist. The name is snapshotted by the server.
+  @BuiltValueField(wireName: r'broker_id')
+  int? get brokerId;
+
+  /// Optional transport master id. 404 when it does not exist. The name is snapshotted by the server.
+  @BuiltValueField(wireName: r'transport_id')
+  int? get transportId;
+
+  /// Free text, e.g. \"B-1204\" or \"12 to 15\".
+  @BuiltValueField(wireName: r'bale_no')
+  String? get baleNo;
+
+  /// Goods / lorry receipt number issued by the transporter.
+  @BuiltValueField(wireName: r'gr_no')
+  String? get grNo;
+
+  /// Date on the goods / lorry receipt.
+  @BuiltValueField(wireName: r'gr_date')
+  Date? get grDate;
+
+  /// Vehicle registration number for the e-way bill, e.g. \"MH12AB1234\".
+  @BuiltValueField(wireName: r'vehicle_no')
+  String? get vehicleNo;
+
+  /// Request e-way bill generation for this invoice. Stored only for now (TODO: GSP generate-EWB integration).
+  @BuiltValueField(wireName: r'generate_ewb')
+  bool? get generateEwb;
 
   @BuiltValueField(wireName: r'items')
   BuiltList<SalesInvoiceItemRequest> get items;
@@ -63,7 +98,8 @@ abstract class SalesInvoiceRequest implements Built<SalesInvoiceRequest, SalesIn
   factory SalesInvoiceRequest([void updates(SalesInvoiceRequestBuilder b)]) = _$SalesInvoiceRequest;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(SalesInvoiceRequestBuilder b) => b;
+  static void _defaults(SalesInvoiceRequestBuilder b) => b
+      ..generateEwb = false;
 
   @BuiltValueSerializer(custom: true)
   static Serializer<SalesInvoiceRequest> get serializer => _$SalesInvoiceRequestSerializer();
@@ -129,6 +165,55 @@ class _$SalesInvoiceRequestSerializer implements PrimitiveSerializer<SalesInvoic
       yield serializers.serialize(
         object.remarks,
         specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.brokerId != null) {
+      yield r'broker_id';
+      yield serializers.serialize(
+        object.brokerId,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
+    if (object.transportId != null) {
+      yield r'transport_id';
+      yield serializers.serialize(
+        object.transportId,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
+    if (object.baleNo != null) {
+      yield r'bale_no';
+      yield serializers.serialize(
+        object.baleNo,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.grNo != null) {
+      yield r'gr_no';
+      yield serializers.serialize(
+        object.grNo,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.grDate != null) {
+      yield r'gr_date';
+      yield serializers.serialize(
+        object.grDate,
+        specifiedType: const FullType.nullable(Date),
+      );
+    }
+    if (object.vehicleNo != null) {
+      yield r'vehicle_no';
+      yield serializers.serialize(
+        object.vehicleNo,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.generateEwb != null) {
+      yield r'generate_ewb';
+      yield serializers.serialize(
+        object.generateEwb,
+        specifiedType: const FullType(bool),
       );
     }
     yield r'items';
@@ -219,6 +304,61 @@ class _$SalesInvoiceRequestSerializer implements PrimitiveSerializer<SalesInvoic
           ) as String?;
           if (valueDes == null) continue;
           result.remarks = valueDes;
+          break;
+        case r'broker_id':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.brokerId = valueDes;
+          break;
+        case r'transport_id':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.transportId = valueDes;
+          break;
+        case r'bale_no':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.baleNo = valueDes;
+          break;
+        case r'gr_no':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.grNo = valueDes;
+          break;
+        case r'gr_date':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(Date),
+          ) as Date?;
+          if (valueDes == null) continue;
+          result.grDate = valueDes;
+          break;
+        case r'vehicle_no':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.vehicleNo = valueDes;
+          break;
+        case r'generate_ewb':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.generateEwb = valueDes;
           break;
         case r'items':
           final valueDes = serializers.deserialize(

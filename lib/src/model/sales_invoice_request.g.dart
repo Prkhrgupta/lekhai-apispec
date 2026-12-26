@@ -24,6 +24,20 @@ class _$SalesInvoiceRequest extends SalesInvoiceRequest {
   @override
   final String? remarks;
   @override
+  final int? brokerId;
+  @override
+  final int? transportId;
+  @override
+  final String? baleNo;
+  @override
+  final String? grNo;
+  @override
+  final Date? grDate;
+  @override
+  final String? vehicleNo;
+  @override
+  final bool? generateEwb;
+  @override
   final BuiltList<SalesInvoiceItemRequest> items;
 
   factory _$SalesInvoiceRequest(
@@ -39,6 +53,13 @@ class _$SalesInvoiceRequest extends SalesInvoiceRequest {
       this.saleLedgerId,
       this.shipToId,
       this.remarks,
+      this.brokerId,
+      this.transportId,
+      this.baleNo,
+      this.grNo,
+      this.grDate,
+      this.vehicleNo,
+      this.generateEwb,
       required this.items})
       : super._() {
     BuiltValueNullFieldError.checkNotNull(
@@ -72,6 +93,13 @@ class _$SalesInvoiceRequest extends SalesInvoiceRequest {
         saleLedgerId == other.saleLedgerId &&
         shipToId == other.shipToId &&
         remarks == other.remarks &&
+        brokerId == other.brokerId &&
+        transportId == other.transportId &&
+        baleNo == other.baleNo &&
+        grNo == other.grNo &&
+        grDate == other.grDate &&
+        vehicleNo == other.vehicleNo &&
+        generateEwb == other.generateEwb &&
         items == other.items;
   }
 
@@ -86,6 +114,13 @@ class _$SalesInvoiceRequest extends SalesInvoiceRequest {
     _$hash = $jc(_$hash, saleLedgerId.hashCode);
     _$hash = $jc(_$hash, shipToId.hashCode);
     _$hash = $jc(_$hash, remarks.hashCode);
+    _$hash = $jc(_$hash, brokerId.hashCode);
+    _$hash = $jc(_$hash, transportId.hashCode);
+    _$hash = $jc(_$hash, baleNo.hashCode);
+    _$hash = $jc(_$hash, grNo.hashCode);
+    _$hash = $jc(_$hash, grDate.hashCode);
+    _$hash = $jc(_$hash, vehicleNo.hashCode);
+    _$hash = $jc(_$hash, generateEwb.hashCode);
     _$hash = $jc(_$hash, items.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -102,6 +137,13 @@ class _$SalesInvoiceRequest extends SalesInvoiceRequest {
           ..add('saleLedgerId', saleLedgerId)
           ..add('shipToId', shipToId)
           ..add('remarks', remarks)
+          ..add('brokerId', brokerId)
+          ..add('transportId', transportId)
+          ..add('baleNo', baleNo)
+          ..add('grNo', grNo)
+          ..add('grDate', grDate)
+          ..add('vehicleNo', vehicleNo)
+          ..add('generateEwb', generateEwb)
           ..add('items', items))
         .toString();
   }
@@ -145,6 +187,34 @@ class SalesInvoiceRequestBuilder
   String? get remarks => _$this._remarks;
   set remarks(String? remarks) => _$this._remarks = remarks;
 
+  int? _brokerId;
+  int? get brokerId => _$this._brokerId;
+  set brokerId(int? brokerId) => _$this._brokerId = brokerId;
+
+  int? _transportId;
+  int? get transportId => _$this._transportId;
+  set transportId(int? transportId) => _$this._transportId = transportId;
+
+  String? _baleNo;
+  String? get baleNo => _$this._baleNo;
+  set baleNo(String? baleNo) => _$this._baleNo = baleNo;
+
+  String? _grNo;
+  String? get grNo => _$this._grNo;
+  set grNo(String? grNo) => _$this._grNo = grNo;
+
+  Date? _grDate;
+  Date? get grDate => _$this._grDate;
+  set grDate(Date? grDate) => _$this._grDate = grDate;
+
+  String? _vehicleNo;
+  String? get vehicleNo => _$this._vehicleNo;
+  set vehicleNo(String? vehicleNo) => _$this._vehicleNo = vehicleNo;
+
+  bool? _generateEwb;
+  bool? get generateEwb => _$this._generateEwb;
+  set generateEwb(bool? generateEwb) => _$this._generateEwb = generateEwb;
+
   ListBuilder<SalesInvoiceItemRequest>? _items;
   ListBuilder<SalesInvoiceItemRequest> get items =>
       _$this._items ??= new ListBuilder<SalesInvoiceItemRequest>();
@@ -166,6 +236,13 @@ class SalesInvoiceRequestBuilder
       _saleLedgerId = $v.saleLedgerId;
       _shipToId = $v.shipToId;
       _remarks = $v.remarks;
+      _brokerId = $v.brokerId;
+      _transportId = $v.transportId;
+      _baleNo = $v.baleNo;
+      _grNo = $v.grNo;
+      _grDate = $v.grDate;
+      _vehicleNo = $v.vehicleNo;
+      _generateEwb = $v.generateEwb;
       _items = $v.items.toBuilder();
       _$v = null;
     }
@@ -202,6 +279,13 @@ class SalesInvoiceRequestBuilder
               saleLedgerId: saleLedgerId,
               shipToId: shipToId,
               remarks: remarks,
+              brokerId: brokerId,
+              transportId: transportId,
+              baleNo: baleNo,
+              grNo: grNo,
+              grDate: grDate,
+              vehicleNo: vehicleNo,
+              generateEwb: generateEwb,
               items: items.build());
     } catch (_) {
       late String _$failedField;

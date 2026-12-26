@@ -123,11 +123,15 @@ Serializers _$serializers = (new Serializers().toBuilder()
       ..add(SaleType.serializer)
       ..add(SalesInvoiceItemRequest.serializer)
       ..add(SalesInvoiceItemResult.serializer)
+      ..add(SalesInvoiceListItem.serializer)
+      ..add(SalesInvoiceListResponse.serializer)
       ..add(SalesInvoiceParty.serializer)
       ..add(SalesInvoicePreviewResponse.serializer)
       ..add(SalesInvoiceRequest.serializer)
       ..add(SalesInvoiceResponse.serializer)
+      ..add(SalesInvoiceSearchableField.serializer)
       ..add(SalesInvoiceStatus.serializer)
+      ..add(SalesInvoiceSummaryResponse.serializer)
       ..add(SalesInvoiceSupplyType.serializer)
       ..add(SalesInvoiceTaxLine.serializer)
       ..add(SalesInvoiceTaxType.serializer)
@@ -136,6 +140,11 @@ Serializers _$serializers = (new Serializers().toBuilder()
       ..add(SalesInvoiceWarningCode.serializer)
       ..add(SeriesFyMissingError.serializer)
       ..add(SeriesFyMissingErrorData.serializer)
+      ..add(ShipToLedger.serializer)
+      ..add(ShipToRequest.serializer)
+      ..add(ShipToResponse.serializer)
+      ..add(ShipToSearchableField.serializer)
+      ..add(ShipToSummaryPageResponse.serializer)
       ..add(ShopMenu.serializer)
       ..add(ShopMenuRoleEnum.serializer)
       ..add(StockAvailabilityResponse.serializer)
@@ -329,6 +338,16 @@ Serializers _$serializers = (new Serializers().toBuilder()
               BuiltList, const [const FullType(SalesInvoiceWarning)]),
           () => new ListBuilder<SalesInvoiceWarning>())
       ..addBuilderFactory(
+          const FullType(
+              BuiltList, const [const FullType(SalesInvoiceListItem)]),
+          () => new ListBuilder<SalesInvoiceListItem>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(ShipToLedger)]),
+          () => new ListBuilder<ShipToLedger>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(ShipToResponse)]),
+          () => new ListBuilder<ShipToResponse>())
+      ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(ShopMenu)]),
           () => new ListBuilder<ShopMenu>())
       ..addBuilderFactory(
@@ -376,7 +395,10 @@ Serializers _$serializers = (new Serializers().toBuilder()
           () => new ListBuilder<VoucherEntry>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(VoucherEntry)]),
-          () => new ListBuilder<VoucherEntry>()))
+          () => new ListBuilder<VoucherEntry>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(int)]),
+          () => new ListBuilder<int>()))
     .build();
 
 // ignore_for_file: deprecated_member_use_from_same_package,type=lint

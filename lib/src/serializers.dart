@@ -127,11 +127,15 @@ import 'package:openapi/src/model/sale_ledger_setting_summary_page_response.dart
 import 'package:openapi/src/model/sale_type.dart';
 import 'package:openapi/src/model/sales_invoice_item_request.dart';
 import 'package:openapi/src/model/sales_invoice_item_result.dart';
+import 'package:openapi/src/model/sales_invoice_list_item.dart';
+import 'package:openapi/src/model/sales_invoice_list_response.dart';
 import 'package:openapi/src/model/sales_invoice_party.dart';
 import 'package:openapi/src/model/sales_invoice_preview_response.dart';
 import 'package:openapi/src/model/sales_invoice_request.dart';
 import 'package:openapi/src/model/sales_invoice_response.dart';
+import 'package:openapi/src/model/sales_invoice_searchable_field.dart';
 import 'package:openapi/src/model/sales_invoice_status.dart';
+import 'package:openapi/src/model/sales_invoice_summary_response.dart';
 import 'package:openapi/src/model/sales_invoice_supply_type.dart';
 import 'package:openapi/src/model/sales_invoice_tax_line.dart';
 import 'package:openapi/src/model/sales_invoice_tax_type.dart';
@@ -140,6 +144,11 @@ import 'package:openapi/src/model/sales_invoice_warning.dart';
 import 'package:openapi/src/model/sales_invoice_warning_code.dart';
 import 'package:openapi/src/model/series_fy_missing_error.dart';
 import 'package:openapi/src/model/series_fy_missing_error_data.dart';
+import 'package:openapi/src/model/ship_to_ledger.dart';
+import 'package:openapi/src/model/ship_to_request.dart';
+import 'package:openapi/src/model/ship_to_response.dart';
+import 'package:openapi/src/model/ship_to_searchable_field.dart';
+import 'package:openapi/src/model/ship_to_summary_page_response.dart';
 import 'package:openapi/src/model/shop_menu.dart';
 import 'package:openapi/src/model/stock_availability_response.dart';
 import 'package:openapi/src/model/stock_item_request.dart';
@@ -285,11 +294,15 @@ part 'serializers.g.dart';
   SaleType,
   SalesInvoiceItemRequest,
   SalesInvoiceItemResult,
+  SalesInvoiceListItem,
+  SalesInvoiceListResponse,
   SalesInvoiceParty,
   SalesInvoicePreviewResponse,
   SalesInvoiceRequest,
   SalesInvoiceResponse,
+  SalesInvoiceSearchableField,
   SalesInvoiceStatus,
+  SalesInvoiceSummaryResponse,
   SalesInvoiceSupplyType,
   SalesInvoiceTaxLine,
   SalesInvoiceTaxType,
@@ -298,6 +311,11 @@ part 'serializers.g.dart';
   SalesInvoiceWarningCode,
   SeriesFyMissingError,
   SeriesFyMissingErrorData,
+  ShipToLedger,
+  ShipToRequest,
+  ShipToResponse,
+  ShipToSearchableField,
+  ShipToSummaryPageResponse,
   ShopMenu,
   StockAvailabilityResponse,
   StockItemRequest,

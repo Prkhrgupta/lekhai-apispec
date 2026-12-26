@@ -35,7 +35,20 @@ part 'sales_invoice_response.g.dart';
 /// * [placeOfSupplySource] 
 /// * [isInterState] 
 /// * [shipToId] 
+/// * [shippingAddress] - Ship-to address snapshot frozen at invoice time; equals the billing address when no ship-to was chosen.
 /// * [remarks] 
+/// * [areaId] - Taken from the party ledger's default area at invoice time.
+/// * [areaName] - Snapshot frozen at invoice time.
+/// * [brokerId] 
+/// * [brokerName] - Snapshot frozen at invoice time.
+/// * [transportId] 
+/// * [transportName] - Snapshot frozen at invoice time.
+/// * [transportGstin] - Transport GSTIN snapshot (transport master gst_no) frozen at invoice time.
+/// * [baleNo] 
+/// * [grNo] 
+/// * [grDate] 
+/// * [vehicleNo] 
+/// * [generateEwb] 
 /// * [party] 
 /// * [items] 
 /// * [taxes] 
@@ -89,8 +102,53 @@ abstract class SalesInvoiceResponse implements Built<SalesInvoiceResponse, Sales
   @BuiltValueField(wireName: r'ship_to_id')
   int? get shipToId;
 
+  /// Ship-to address snapshot frozen at invoice time; equals the billing address when no ship-to was chosen.
+  @BuiltValueField(wireName: r'shipping_address')
+  String? get shippingAddress;
+
   @BuiltValueField(wireName: r'remarks')
   String? get remarks;
+
+  /// Taken from the party ledger's default area at invoice time.
+  @BuiltValueField(wireName: r'area_id')
+  int? get areaId;
+
+  /// Snapshot frozen at invoice time.
+  @BuiltValueField(wireName: r'area_name')
+  String? get areaName;
+
+  @BuiltValueField(wireName: r'broker_id')
+  int? get brokerId;
+
+  /// Snapshot frozen at invoice time.
+  @BuiltValueField(wireName: r'broker_name')
+  String? get brokerName;
+
+  @BuiltValueField(wireName: r'transport_id')
+  int? get transportId;
+
+  /// Snapshot frozen at invoice time.
+  @BuiltValueField(wireName: r'transport_name')
+  String? get transportName;
+
+  /// Transport GSTIN snapshot (transport master gst_no) frozen at invoice time.
+  @BuiltValueField(wireName: r'transport_gstin')
+  String? get transportGstin;
+
+  @BuiltValueField(wireName: r'bale_no')
+  String? get baleNo;
+
+  @BuiltValueField(wireName: r'gr_no')
+  String? get grNo;
+
+  @BuiltValueField(wireName: r'gr_date')
+  Date? get grDate;
+
+  @BuiltValueField(wireName: r'vehicle_no')
+  String? get vehicleNo;
+
+  @BuiltValueField(wireName: r'generate_ewb')
+  bool? get generateEwb;
 
   @BuiltValueField(wireName: r'party')
   SalesInvoiceParty? get party;
@@ -232,11 +290,102 @@ class _$SalesInvoiceResponseSerializer implements PrimitiveSerializer<SalesInvoi
         specifiedType: const FullType.nullable(int),
       );
     }
+    if (object.shippingAddress != null) {
+      yield r'shipping_address';
+      yield serializers.serialize(
+        object.shippingAddress,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     if (object.remarks != null) {
       yield r'remarks';
       yield serializers.serialize(
         object.remarks,
         specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.areaId != null) {
+      yield r'area_id';
+      yield serializers.serialize(
+        object.areaId,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
+    if (object.areaName != null) {
+      yield r'area_name';
+      yield serializers.serialize(
+        object.areaName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.brokerId != null) {
+      yield r'broker_id';
+      yield serializers.serialize(
+        object.brokerId,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
+    if (object.brokerName != null) {
+      yield r'broker_name';
+      yield serializers.serialize(
+        object.brokerName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.transportId != null) {
+      yield r'transport_id';
+      yield serializers.serialize(
+        object.transportId,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
+    if (object.transportName != null) {
+      yield r'transport_name';
+      yield serializers.serialize(
+        object.transportName,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.transportGstin != null) {
+      yield r'transport_gstin';
+      yield serializers.serialize(
+        object.transportGstin,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.baleNo != null) {
+      yield r'bale_no';
+      yield serializers.serialize(
+        object.baleNo,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.grNo != null) {
+      yield r'gr_no';
+      yield serializers.serialize(
+        object.grNo,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.grDate != null) {
+      yield r'gr_date';
+      yield serializers.serialize(
+        object.grDate,
+        specifiedType: const FullType.nullable(Date),
+      );
+    }
+    if (object.vehicleNo != null) {
+      yield r'vehicle_no';
+      yield serializers.serialize(
+        object.vehicleNo,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.generateEwb != null) {
+      yield r'generate_ewb';
+      yield serializers.serialize(
+        object.generateEwb,
+        specifiedType: const FullType(bool),
       );
     }
     if (object.party != null) {
@@ -403,6 +552,14 @@ class _$SalesInvoiceResponseSerializer implements PrimitiveSerializer<SalesInvoi
           if (valueDes == null) continue;
           result.shipToId = valueDes;
           break;
+        case r'shipping_address':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.shippingAddress = valueDes;
+          break;
         case r'remarks':
           final valueDes = serializers.deserialize(
             value,
@@ -410,6 +567,101 @@ class _$SalesInvoiceResponseSerializer implements PrimitiveSerializer<SalesInvoi
           ) as String?;
           if (valueDes == null) continue;
           result.remarks = valueDes;
+          break;
+        case r'area_id':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.areaId = valueDes;
+          break;
+        case r'area_name':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.areaName = valueDes;
+          break;
+        case r'broker_id':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.brokerId = valueDes;
+          break;
+        case r'broker_name':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.brokerName = valueDes;
+          break;
+        case r'transport_id':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.transportId = valueDes;
+          break;
+        case r'transport_name':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.transportName = valueDes;
+          break;
+        case r'transport_gstin':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.transportGstin = valueDes;
+          break;
+        case r'bale_no':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.baleNo = valueDes;
+          break;
+        case r'gr_no':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.grNo = valueDes;
+          break;
+        case r'gr_date':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(Date),
+          ) as Date?;
+          if (valueDes == null) continue;
+          result.grDate = valueDes;
+          break;
+        case r'vehicle_no':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.vehicleNo = valueDes;
+          break;
+        case r'generate_ewb':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.generateEwb = valueDes;
           break;
         case r'party':
           final valueDes = serializers.deserialize(

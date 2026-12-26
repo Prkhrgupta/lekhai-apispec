@@ -36,7 +36,33 @@ class _$SalesInvoiceResponse extends SalesInvoiceResponse {
   @override
   final int? shipToId;
   @override
+  final String? shippingAddress;
+  @override
   final String? remarks;
+  @override
+  final int? areaId;
+  @override
+  final String? areaName;
+  @override
+  final int? brokerId;
+  @override
+  final String? brokerName;
+  @override
+  final int? transportId;
+  @override
+  final String? transportName;
+  @override
+  final String? transportGstin;
+  @override
+  final String? baleNo;
+  @override
+  final String? grNo;
+  @override
+  final Date? grDate;
+  @override
+  final String? vehicleNo;
+  @override
+  final bool? generateEwb;
   @override
   final SalesInvoiceParty? party;
   @override
@@ -69,7 +95,20 @@ class _$SalesInvoiceResponse extends SalesInvoiceResponse {
       this.placeOfSupplySource,
       this.isInterState,
       this.shipToId,
+      this.shippingAddress,
       this.remarks,
+      this.areaId,
+      this.areaName,
+      this.brokerId,
+      this.brokerName,
+      this.transportId,
+      this.transportName,
+      this.transportGstin,
+      this.baleNo,
+      this.grNo,
+      this.grDate,
+      this.vehicleNo,
+      this.generateEwb,
       this.party,
       this.items,
       this.taxes,
@@ -105,7 +144,20 @@ class _$SalesInvoiceResponse extends SalesInvoiceResponse {
         placeOfSupplySource == other.placeOfSupplySource &&
         isInterState == other.isInterState &&
         shipToId == other.shipToId &&
+        shippingAddress == other.shippingAddress &&
         remarks == other.remarks &&
+        areaId == other.areaId &&
+        areaName == other.areaName &&
+        brokerId == other.brokerId &&
+        brokerName == other.brokerName &&
+        transportId == other.transportId &&
+        transportName == other.transportName &&
+        transportGstin == other.transportGstin &&
+        baleNo == other.baleNo &&
+        grNo == other.grNo &&
+        grDate == other.grDate &&
+        vehicleNo == other.vehicleNo &&
+        generateEwb == other.generateEwb &&
         party == other.party &&
         items == other.items &&
         taxes == other.taxes &&
@@ -131,7 +183,20 @@ class _$SalesInvoiceResponse extends SalesInvoiceResponse {
     _$hash = $jc(_$hash, placeOfSupplySource.hashCode);
     _$hash = $jc(_$hash, isInterState.hashCode);
     _$hash = $jc(_$hash, shipToId.hashCode);
+    _$hash = $jc(_$hash, shippingAddress.hashCode);
     _$hash = $jc(_$hash, remarks.hashCode);
+    _$hash = $jc(_$hash, areaId.hashCode);
+    _$hash = $jc(_$hash, areaName.hashCode);
+    _$hash = $jc(_$hash, brokerId.hashCode);
+    _$hash = $jc(_$hash, brokerName.hashCode);
+    _$hash = $jc(_$hash, transportId.hashCode);
+    _$hash = $jc(_$hash, transportName.hashCode);
+    _$hash = $jc(_$hash, transportGstin.hashCode);
+    _$hash = $jc(_$hash, baleNo.hashCode);
+    _$hash = $jc(_$hash, grNo.hashCode);
+    _$hash = $jc(_$hash, grDate.hashCode);
+    _$hash = $jc(_$hash, vehicleNo.hashCode);
+    _$hash = $jc(_$hash, generateEwb.hashCode);
     _$hash = $jc(_$hash, party.hashCode);
     _$hash = $jc(_$hash, items.hashCode);
     _$hash = $jc(_$hash, taxes.hashCode);
@@ -159,7 +224,20 @@ class _$SalesInvoiceResponse extends SalesInvoiceResponse {
           ..add('placeOfSupplySource', placeOfSupplySource)
           ..add('isInterState', isInterState)
           ..add('shipToId', shipToId)
+          ..add('shippingAddress', shippingAddress)
           ..add('remarks', remarks)
+          ..add('areaId', areaId)
+          ..add('areaName', areaName)
+          ..add('brokerId', brokerId)
+          ..add('brokerName', brokerName)
+          ..add('transportId', transportId)
+          ..add('transportName', transportName)
+          ..add('transportGstin', transportGstin)
+          ..add('baleNo', baleNo)
+          ..add('grNo', grNo)
+          ..add('grDate', grDate)
+          ..add('vehicleNo', vehicleNo)
+          ..add('generateEwb', generateEwb)
           ..add('party', party)
           ..add('items', items)
           ..add('taxes', taxes)
@@ -234,9 +312,64 @@ class SalesInvoiceResponseBuilder
   int? get shipToId => _$this._shipToId;
   set shipToId(int? shipToId) => _$this._shipToId = shipToId;
 
+  String? _shippingAddress;
+  String? get shippingAddress => _$this._shippingAddress;
+  set shippingAddress(String? shippingAddress) =>
+      _$this._shippingAddress = shippingAddress;
+
   String? _remarks;
   String? get remarks => _$this._remarks;
   set remarks(String? remarks) => _$this._remarks = remarks;
+
+  int? _areaId;
+  int? get areaId => _$this._areaId;
+  set areaId(int? areaId) => _$this._areaId = areaId;
+
+  String? _areaName;
+  String? get areaName => _$this._areaName;
+  set areaName(String? areaName) => _$this._areaName = areaName;
+
+  int? _brokerId;
+  int? get brokerId => _$this._brokerId;
+  set brokerId(int? brokerId) => _$this._brokerId = brokerId;
+
+  String? _brokerName;
+  String? get brokerName => _$this._brokerName;
+  set brokerName(String? brokerName) => _$this._brokerName = brokerName;
+
+  int? _transportId;
+  int? get transportId => _$this._transportId;
+  set transportId(int? transportId) => _$this._transportId = transportId;
+
+  String? _transportName;
+  String? get transportName => _$this._transportName;
+  set transportName(String? transportName) =>
+      _$this._transportName = transportName;
+
+  String? _transportGstin;
+  String? get transportGstin => _$this._transportGstin;
+  set transportGstin(String? transportGstin) =>
+      _$this._transportGstin = transportGstin;
+
+  String? _baleNo;
+  String? get baleNo => _$this._baleNo;
+  set baleNo(String? baleNo) => _$this._baleNo = baleNo;
+
+  String? _grNo;
+  String? get grNo => _$this._grNo;
+  set grNo(String? grNo) => _$this._grNo = grNo;
+
+  Date? _grDate;
+  Date? get grDate => _$this._grDate;
+  set grDate(Date? grDate) => _$this._grDate = grDate;
+
+  String? _vehicleNo;
+  String? get vehicleNo => _$this._vehicleNo;
+  set vehicleNo(String? vehicleNo) => _$this._vehicleNo = vehicleNo;
+
+  bool? _generateEwb;
+  bool? get generateEwb => _$this._generateEwb;
+  set generateEwb(bool? generateEwb) => _$this._generateEwb = generateEwb;
 
   SalesInvoicePartyBuilder? _party;
   SalesInvoicePartyBuilder get party =>
@@ -290,7 +423,20 @@ class SalesInvoiceResponseBuilder
       _placeOfSupplySource = $v.placeOfSupplySource;
       _isInterState = $v.isInterState;
       _shipToId = $v.shipToId;
+      _shippingAddress = $v.shippingAddress;
       _remarks = $v.remarks;
+      _areaId = $v.areaId;
+      _areaName = $v.areaName;
+      _brokerId = $v.brokerId;
+      _brokerName = $v.brokerName;
+      _transportId = $v.transportId;
+      _transportName = $v.transportName;
+      _transportGstin = $v.transportGstin;
+      _baleNo = $v.baleNo;
+      _grNo = $v.grNo;
+      _grDate = $v.grDate;
+      _vehicleNo = $v.vehicleNo;
+      _generateEwb = $v.generateEwb;
       _party = $v.party?.toBuilder();
       _items = $v.items?.toBuilder();
       _taxes = $v.taxes?.toBuilder();
@@ -335,7 +481,20 @@ class SalesInvoiceResponseBuilder
               placeOfSupplySource: placeOfSupplySource,
               isInterState: isInterState,
               shipToId: shipToId,
+              shippingAddress: shippingAddress,
               remarks: remarks,
+              areaId: areaId,
+              areaName: areaName,
+              brokerId: brokerId,
+              brokerName: brokerName,
+              transportId: transportId,
+              transportName: transportName,
+              transportGstin: transportGstin,
+              baleNo: baleNo,
+              grNo: grNo,
+              grDate: grDate,
+              vehicleNo: vehicleNo,
+              generateEwb: generateEwb,
               party: _party?.build(),
               items: _items?.build(),
               taxes: _taxes?.build(),
