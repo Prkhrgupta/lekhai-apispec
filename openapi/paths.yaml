@@ -158,3 +158,11 @@
   $ref: './salesinvoice/paths.yaml#/paths/~1sales-invoice~1preview'
 /stock-item/{id}/availability:
   $ref: './salesinvoice/paths.yaml#/paths/~1stock-item~1{id}~1availability'
+/purchase-invoice:
+  $ref: './purchaseinvoice/paths.yaml#/paths/~1purchase-invoice'
+/purchase-invoice/{id}:
+  $ref: './purchaseinvoice/paths.yaml#/paths/~1purchase-invoice~1{id}'
+/purchase-invoice/summary:
+  $ref: './purchaseinvoice/paths.yaml#/paths/~1purchase-invoice~1summary'
+/purchase-invoice/preview:
+  $ref: './purchaseinvoice/paths.yaml#/paths/~1purchase-invoice~1preview'

@@ -1,0 +1,252 @@
+paths:
+  /purchase-invoice:
+    get:
+      tags: [PurchaseInvoice]
+      summary: List purchase invoices (Purchase Register)
+      operationId: listPurchaseInvoices
+      x-spring-paginated: true
+      description: >-
+        Paginated, searchable register of ACTIVE purchase invoices whose voucher_date
+        falls in [from_date, to_date] (both inclusive). series_id absent means all
+        series. Default sort is voucher_date asc, voucher_no asc; allowed sort
+        properties are voucher_date, voucher_no, net_amount.
+        Rows carry supplier invoice no / date, broker, transport, LR no and bale no snapshots.
+        TODO(purchase-register): include CANCELLED invoices and add a status filter when
+        cancel is built.
+      parameters:
+        - name: from_date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to_date
+          in: query
+          required: true
+          description: Inclusive; must not be before from_date.
+          schema:
+            type: string
+            format: date
+        - name: series_id
+          in: query
+          required: false
+          description: Voucher series id. Absent means all series.
+          schema:
+            type: integer
+            format: int64
+        - name: searchableField
+          in: query
+          required: false
+          schema:
+            $ref: './components.yaml#/PurchaseInvoiceSearchableField'
+        - name: searchText
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: page
+          in: query
+          description: Zero-based page index
+          required: false
+          schema:
+            type: integer
+            format: int32
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          description: Number of records per page
+          required: false
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 100
+            default: 50
+        - name: sort
+          in: query
+          description: >-
+            Sorting criteria in the format property(,asc|desc). Allowed properties:
+            voucher_date, voucher_no, net_amount.
+          required: false
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        '200':
+          description: Page of purchase invoices
+          content:
+            application/json:
+              schema:
+                $ref: './components.yaml#/PurchaseInvoiceListResponse'
+        '400':
+          $ref: '../common/components.yaml#/responses/BadRequestError'
+        '401':
+          $ref: '../common/components.yaml#/responses/UnauthorizedError'
+        '403':
+          $ref: '../common/components.yaml#/responses/ForbiddenError'
+        '500':
+          $ref: '../common/components.yaml#/responses/InternalServerError'
+    post:
+      tags: [PurchaseInvoice]
+      summary: Create purchase invoice
+      operationId: createPurchaseInvoice
+      description: >-
+        Creates a GST purchase invoice (Purchase voucher). supplier_invoice_no and
+        supplier_invoice_date are mandatory here (422 when either is missing), though
+        preview tolerates them being absent. Validates the PURCHASE
+        series, the party (Sundry Creditors or Cash in Hand), the supplier invoice
+        (date not after voucher_date; not a duplicate for the same supplier in the
+        same financial year), resolves purchase/tax ledgers from the purchase ledger
+        settings, snapshots party/item/tax data, posts the PURCHASE voucher, and
+        writes the invoice, item, tax and stock-ledger (stock-in) rows in one
+        transaction. Each item's purchase price is updated to the line's landed
+        rate (taxable / quantity). Voucher number is allocated from the series
+        (auto when voucher_no is absent, manual when present and allowed).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './components.yaml#/PurchaseInvoiceRequest'
+      responses:
+        '201':
+          description: Purchase invoice created
+          content:
+            application/json:
+              schema:
+                $ref: './components.yaml#/PurchaseInvoiceResponse'
+        '400':
+          $ref: '../common/components.yaml#/responses/BadRequestError'
+        '401':
+          $ref: '../common/components.yaml#/responses/UnauthorizedError'
+        '403':
+          $ref: '../common/components.yaml#/responses/ForbiddenError'
+        '404':
+          $ref: '../common/components.yaml#/responses/NotFoundError'
+        '409':
+          $ref: '../common/components.yaml#/responses/ConflictError'
+        '422':
+          $ref: '../common/components.yaml#/responses/UnprocessableEntityError'
+        '500':
+          $ref: '../common/components.yaml#/responses/InternalServerError'
+  /purchase-invoice/{id}:
+    get:
+      tags: [PurchaseInvoice]
+      summary: Get purchase invoice by id
+      operationId: getPurchaseInvoice
+      description: >-
+        Returns the frozen invoice snapshot (header, party, items, taxes, totals)
+        exactly as it was created. Used to open an existing purchase invoice for viewing.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Purchase invoice snapshot
+          content:
+            application/json:
+              schema:
+                $ref: './components.yaml#/PurchaseInvoiceResponse'
+        '401':
+          $ref: '../common/components.yaml#/responses/UnauthorizedError'
+        '403':
+          $ref: '../common/components.yaml#/responses/ForbiddenError'
+        '404':
+          $ref: '../common/components.yaml#/responses/NotFoundError'
+        '500':
+          $ref: '../common/components.yaml#/responses/InternalServerError'
+  /purchase-invoice/summary:
+    get:
+      tags: [PurchaseInvoice]
+      summary: Totals for the Purchase Register footer
+      operationId: getPurchaseInvoiceSummary
+      description: >-
+        Sums over the whole filtered range (not just one page) using exactly the
+        same filters as listPurchaseInvoices. Returns 0.00 when no invoice matches.
+      parameters:
+        - name: from_date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to_date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: series_id
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: searchableField
+          in: query
+          required: false
+          schema:
+            $ref: './components.yaml#/PurchaseInvoiceSearchableField'
+        - name: searchText
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Register totals
+          content:
+            application/json:
+              schema:
+                $ref: './components.yaml#/PurchaseInvoiceSummaryResponse'
+        '400':
+          $ref: '../common/components.yaml#/responses/BadRequestError'
+        '401':
+          $ref: '../common/components.yaml#/responses/UnauthorizedError'
+        '403':
+          $ref: '../common/components.yaml#/responses/ForbiddenError'
+        '500':
+          $ref: '../common/components.yaml#/responses/InternalServerError'
+  /purchase-invoice/preview:
+    post:
+      tags: [PurchaseInvoice]
+      summary: Preview purchase invoice totals and tax
+      operationId: previewPurchaseInvoice
+      description: >-
+        Same request body as create. Computes line amounts, tax rollup, round-off,
+        net amount, TDS and payable amount without posting, persisting or reserving
+        a voucher number. supplier_invoice_no / supplier_invoice_date may be absent
+        (create requires them). voucher_no / voucher_display in the response are a peek at
+        the next number only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './components.yaml#/PurchaseInvoiceRequest'
+      responses:
+        '200':
+          description: Computed purchase invoice preview
+          content:
+            application/json:
+              schema:
+                $ref: './components.yaml#/PurchaseInvoicePreviewResponse'
+        '400':
+          $ref: '../common/components.yaml#/responses/BadRequestError'
+        '401':
+          $ref: '../common/components.yaml#/responses/UnauthorizedError'
+        '403':
+          $ref: '../common/components.yaml#/responses/ForbiddenError'
+        '404':
+          $ref: '../common/components.yaml#/responses/NotFoundError'
+        '422':
+          $ref: '../common/components.yaml#/responses/UnprocessableEntityError'
+        '500':
+          $ref: '../common/components.yaml#/responses/InternalServerError'
